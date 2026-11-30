@@ -369,11 +369,12 @@
       }
     }
 
-    function formatearFechaConDia(fechaStr, horaStr) {
+function formatearFechaConDia(fechaStr, horaStr) {
       if (!fechaStr) return "";
       const partes = fechaStr.trim().split(/[\/\-]/);
       let nombreDia = "";
       let fechaFormateada = fechaStr;
+      let d = null;
 
       if (partes.length === 3) {
         let dia, mes, anio;
@@ -387,7 +388,7 @@
           anio = parseInt(partes[2], 10);
         }
 
-        const d = new Date(anio, mes, dia);
+        d = new Date(anio, mes, dia);
         if (!isNaN(d.getTime())) {
           const dias = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
           nombreDia = dias[d.getDay()];
@@ -395,7 +396,22 @@
         }
       }
 
-      const hora = horaStr ? ` · ${horaStr}` : "";
+      const horaLimpia = (horaStr || "").toString().trim();
+      const sinHora = !horaLimpia || horaLimpia === "00:00" || horaLimpia.toLowerCase().includes("confirmar");
+
+      // Si no hay hora confirmada, mostrar rango Sábado-Domingo: Por definir (DD-DD/MM)
+      if (sinHora) {
+        if (d && !isNaN(d.getTime())) {
+          const diaSab = String(d.getDate()).padStart(2, '0');
+          const dDom = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+          const diaDom = String(dDom.getDate()).padStart(2, '0');
+          const mesDom = String(dDom.getMonth() + 1).padStart(2, '0');
+          return `Por definir (${diaSab}-${diaDom}/${mesDom})`;
+        }
+        return `Por definir (${fechaFormateada})`;
+      }
+
+      const hora = ` · ${horaLimpia}`;
       return nombreDia ? `${nombreDia} ${fechaFormateada}${hora}` : `${fechaFormateada}${hora}`;
     }
 
